@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Issue Management — LibraVault</title>
+<link
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap"
+	rel="stylesheet">
+<style>
+:root {
+	--bg: #080c16;
+	--surface: #0f1623;
+	--surface2: #151e30;
+	--surface3: #1a2438;
+	--gold: #c9a84c;
+	--gold-dim: rgba(201, 168, 76, 0.12);
+	--gold-border: rgba(201, 168, 76, 0.22);
+	--text: #e2ddd4;
+	--text-dim: #6b7a94;
+	--text-mid: #9aa3b5;
+	--border: rgba(255, 255, 255, 0.06);
+	--green: #4caf7a;
+	--red: #e05c5c;
+	--blue: #5b8de8;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: 'DM Sans', sans-serif;
+	color: var(--text);
+	min-height: 100vh;
+}
+
+/* ── Navbar ── */
+.navbar {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	padding: 0 32px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+}
+
+.navbar::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--gold-border),
+		transparent);
+}
+
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-brand h1 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.nav-brand h1 span {
+	color: var(--gold);
+}
+
+.nav-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-link {
+	padding: 8px 14px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-mid);
+	font-size: 12px;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.nav-link:hover {
+	border-color: var(--gold-border);
+	color: var(--text);
+}
+
+.btn-logout {
+	padding: 7px 16px;
+	background: transparent;
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	border-radius: 3px;
+	color: #e07070;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+/* ── Layout ── */
+.main {
+	padding: 32px;
+	max-width: 1300px;
+	margin: 0 auto;
+}
+
+/* ── Flash ── */
+.flash {
+	padding: 13px 18px;
+	border-radius: 3px;
+	font-size: 13px;
+	margin-bottom: 20px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.flash-success {
+	background: rgba(76, 175, 122, 0.1);
+	border: 1px solid rgba(76, 175, 122, 0.3);
+	color: #6dd4a0;
+}
+
+.flash-error {
+	background: rgba(224, 92, 92, 0.1);
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	color: #e89090;
+}
+
+/* ── Page header ── */
+.page-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 26px;
+}
+
+.page-header h2 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 30px;
+	font-weight: 600;
+}
+
+.page-header p {
+	font-size: 13px;
+	color: var(--text-dim);
+	margin-top: 4px;
+}
+
+.overdue-pill {
+	padding: 6px 16px;
+	background: rgba(224, 92, 92, 0.12);
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	border-radius: 20px;
+	font-size: 12px;
+	color: #e89090;
+	font-weight: 600;
+}
+
+/* ── Issue form card ── */
+.issue-form-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+	margin-bottom: 24px;
+}
+
+.issue-form-header {
+	padding: 15px 22px;
+	background: var(--surface2);
+	border-bottom: 1px solid var(--border);
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text);
+	letter-spacing: .06em;
+}
+
+.issue-form-body {
+	padding: 18px 22px;
+	display: flex;
+	gap: 12px;
+	align-items: flex-end;
+	flex-wrap: wrap;
+}
+
+.fg {
+	flex: 1;
+	min-width: 160px;
+}
+
+label {
+	display: block;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+	margin-bottom: 7px;
+}
+
+select, input {
+	width: 100%;
+	background: var(--surface2);
+	border: 1px solid rgba(255, 255, 255, .07);
+	border-radius: 3px;
+	padding: 10px 13px;
+	color: var(--text);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 13px;
+	outline: none;
+	transition: border-color .2s;
+}
+
+select:focus, input:focus {
+	border-color: var(--gold-border);
+}
+
+select option {
+	background: var(--surface2);
+}
+
+.btn-issue {
+	padding: 10px 22px;
+	background: linear-gradient(135deg, var(--gold), #a8782a);
+	color: #1a1208;
+	border: none;
+	border-radius: 3px;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: all .2s;
+}
+
+.btn-issue:hover {
+	opacity: .9;
+	transform: translateY(-1px);
+}
+
+/* ── Table ── */
+.table-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+thead {
+	background: var(--surface2);
+	border-bottom: 1px solid var(--gold-border);
+}
+
+th {
+	padding: 13px 15px;
+	text-align: left;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+}
+
+tbody tr {
+	border-bottom: 1px solid var(--border);
+	transition: background .15s;
+}
+
+tbody tr:last-child {
+	border-bottom: none;
+}
+
+tbody tr:hover {
+	background: var(--surface2);
+}
+
+td {
+	padding: 12px 15px;
+	font-size: 13px;
+	color: var(--text-mid);
+}
+
+.td-bold {
+	font-weight: 500;
+	color: var(--text) !important;
+}
+
+.td-fine {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 15px;
+	color: var(--red) !important;
+	font-weight: 600;
+}
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 20px;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.badge::before {
+	content: '';
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.badge-issued {
+	background: rgba(91, 141, 232, 0.12);
+	border: 1px solid rgba(91, 141, 232, 0.3);
+	color: #7aaff0;
+}
+
+.badge-returned {
+	background: rgba(76, 175, 122, 0.12);
+	border: 1px solid rgba(76, 175, 122, 0.3);
+	color: #6dd4a0;
+}
+
+.badge-overdue {
+	background: rgba(224, 92, 92, 0.12);
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	color: #e89090;
+}
+
+.btn-return {
+	padding: 6px 13px;
+	background: rgba(76, 175, 122, 0.1);
+	border: 1px solid rgba(76, 175, 122, 0.3);
+	border-radius: 3px;
+	color: #6dd4a0;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 11px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all .2s;
+}
+
+.btn-return:hover {
+	background: rgba(76, 175, 122, 0.2);
+}
+
+.empty-row td {
+	text-align: center;
+	padding: 40px;
+	color: var(--text-dim);
+}
+
+.empty-icon {
+	font-size: 32px;
+	display: block;
+	margin-bottom: 10px;
+	opacity: .4;
+}
+</style>
+</head>
+<body>
+
+	<nav class="navbar">
+		<div class="nav-brand">
+			<span style="font-size: 22px;">📚</span>
+			<h1>
+				Libra<span>Vault</span>
+			</h1>
+		</div>
+		<div class="nav-right">
+			<a th:href="@{/}" class="nav-link">← Catalogue</a> <a
+				th:href="@{/admin/reservations}" class="nav-link">🔖
+				Reservations</a> <a th:href="@{/admin/users}" class="nav-link">👥
+				Users</a> <a th:href="@{/admin/reports}" class="nav-link">📊 Reports</a>
+			<a th:href="@{/admin/auditLogs}" class="nav-link">🔍 Audit</a>
+			<form th:action="@{/logout}" method="post" style="margin: 0;">
+				<button type="submit" class="btn-logout">Sign Out</button>
+			</form>
+		</div>
+	</nav>
+
+	<div class="main">
+
+		<div th:if="${flashMessage}" class="flash flash-success">
+			✓ <span th:text="${flashMessage}"></span>
+		</div>
+		<div th:if="${flashError}" class="flash flash-error">
+			⚠ <span th:text="${flashError}"></span>
+		</div>
+
+		<div class="page-header">
+			<div>
+				<h2>Issue Management</h2>
+				<p>Issue books to users and process returns</p>
+			</div>
+			<div th:if="${overdueCount > 0}" class="overdue-pill"
+				th:text="${overdueCount} + ' Overdue'"></div>
+		</div>
+
+		<!-- ── Issue a Book ── -->
+		<div class="issue-form-card">
+			<div class="issue-form-header">📤 Issue a Book to a User</div>
+			<div th:if="${#lists.isEmpty(availableBooks)}"
+				style="padding: 18px 22px; color: var(--text-dim); font-size: 13px; display: flex; align-items: center; gap: 10px;">
+				<span style="font-size: 18px;">📭</span> No books are currently
+				available to issue — every book is either already issued or none
+				have been added yet. <a th:href="@{/showNewBookForm}"
+					style="color: var(--gold); text-decoration: none; margin-left: 4px;">Add
+					a book →</a>
+			</div>
+
+			<div th:if="${#lists.isEmpty(users)}"
+				style="padding: 0 22px 18px; color: var(--text-dim); font-size: 13px; display: flex; align-items: center; gap: 10px;">
+				<span style="font-size: 18px;">👤</span> No registered users found
+				to issue a book to.
+			</div>
+
+			<form
+				th:if="${!#lists.isEmpty(availableBooks) and !#lists.isEmpty(users)}"
+				th:action="@{/admin/processIssue}" method="post"
+				class="issue-form-body">
+
+				<div class="fg">
+					<label for="bookSelect">Book (Available only)</label> <select
+						id="bookSelect" name="bookId" required>
+						<option value="">-- Select Book --</option>
+						<option th:each="b : ${availableBooks}" th:value="${b.id}"
+							th:text="${b.title} + ' — ' + ${b.author}"></option>
+					</select>
+				</div>
+
+				<div class="fg">
+					<label for="userSelect">User</label> <select id="userSelect"
+						name="userId" required>
+						<option value="">-- Select User --</option>
+						<option th:each="u : ${users}" th:value="${u.id}"
+							th:text="${u.username} + '  (' + ${u.role} + ')'"></option>
+					</select>
+				</div>
+
+				<button type="submit" class="btn-issue">Issue Book</button>
+
+			</form>
+		</div>
+
+		<!-- ── All Issue Records ── -->
+		<div class="table-card">
+			<table>
+				<thead>
+					<tr>
+						<th>#</th>
+						<th>Book</th>
+						<th>Issued To</th>
+						<th>Issue Date</th>
+						<th>Due Date</th>
+						<th>Return Date</th>
+						<th>Status</th>
+						<th>Fine</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="issue : ${issues}">
+						<td th:text="${issue.id}"></td>
+						<td class="td-bold" th:text="${issue.book.title}"></td>
+						<td th:text="${issue.user.username}"></td>
+						<td th:text="${issue.issueDate}"></td>
+						<td th:text="${issue.dueDate}"></td>
+						<td th:text="${issue.returnDate != null ? issue.returnDate : '—'}"></td>
+						<td><span th:switch="${issue.status.name()}"> <span
+								th:case="'ISSUED'" class="badge badge-issued">Issued</span> <span
+								th:case="'RETURNED'" class="badge badge-returned">Returned</span>
+								<span th:case="'OVERDUE'" class="badge badge-overdue">Overdue</span>
+						</span></td>
+						<td class="td-fine"
+							th:text="${fineMap != null and fineMap[issue.id] != null
+                                   and fineMap[issue.id].compareTo(T(java.math.BigDecimal).ZERO) > 0
+                                   ? '₹' + fineMap[issue.id].toPlainString() : '—'}">
+						</td>
+						<td>
+							<form th:if="${issue.status.name() != 'RETURNED'}"
+								th:action="@{/returnBook/{id}(id=${issue.id})}" method="post"
+								style="display: inline;">
+								<button type="submit" class="btn-return">✓ Return</button>
+							</form> <span th:if="${issue.status.name() == 'RETURNED'}"
+							style="color: var(--text-dim); font-size: 12px;">Completed</span>
+						</td>
+					</tr>
+
+					<tr th:if="${#lists.isEmpty(issues)}" class="empty-row">
+						<td colspan="9"><span class="empty-icon">📭</span> No issue
+							records yet.</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+	</div>
+</body>
+</html>

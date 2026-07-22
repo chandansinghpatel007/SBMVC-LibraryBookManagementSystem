@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit Logs — LibraVault</title>
+<link
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap"
+	rel="stylesheet">
+<style>
+:root {
+	--bg: #080c16;
+	--surface: #0f1623;
+	--surface2: #151e30;
+	--gold: #c9a84c;
+	--gold-dim: rgba(201, 168, 76, 0.12);
+	--gold-border: rgba(201, 168, 76, 0.22);
+	--text: #e2ddd4;
+	--text-dim: #6b7a94;
+	--text-mid: #9aa3b5;
+	--border: rgba(255, 255, 255, 0.06);
+	--green: #4caf7a;
+	--red: #e05c5c;
+	--amber: #f0a500;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: 'DM Sans', sans-serif;
+	color: var(--text);
+	min-height: 100vh;
+}
+
+.navbar {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	padding: 0 32px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+}
+
+.navbar::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--gold-border),
+		transparent);
+}
+
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-brand h1 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.nav-brand h1 span {
+	color: var(--gold);
+}
+
+.nav-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-link {
+	padding: 8px 14px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-mid);
+	font-size: 12px;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.nav-link:hover {
+	border-color: var(--gold-border);
+	color: var(--text);
+}
+
+.btn-logout {
+	padding: 7px 16px;
+	background: transparent;
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	border-radius: 3px;
+	color: #e07070;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.main {
+	padding: 32px;
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+.page-header {
+	margin-bottom: 28px;
+}
+
+.page-header h2 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 30px;
+	font-weight: 600;
+}
+
+.page-header p {
+	font-size: 13px;
+	color: var(--text-dim);
+	margin-top: 4px;
+}
+
+.table-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+thead {
+	background: var(--surface2);
+	border-bottom: 1px solid var(--gold-border);
+}
+
+th {
+	padding: 13px 16px;
+	text-align: left;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+}
+
+tbody tr {
+	border-bottom: 1px solid var(--border);
+	transition: background .15s;
+}
+
+tbody tr:last-child {
+	border-bottom: none;
+}
+
+tbody tr:hover {
+	background: var(--surface2);
+}
+
+td {
+	padding: 12px 16px;
+	font-size: 12px;
+	color: var(--text-mid);
+}
+
+.td-action {
+	font-family: 'DM Sans', sans-serif;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .08em;
+	color: var(--text);
+}
+
+.td-desc {
+	color: var(--text-mid);
+	max-width: 320px;
+}
+
+.td-time {
+	font-size: 11px;
+	color: var(--text-dim);
+}
+
+.level-badge {
+	padding: 3px 9px;
+	border-radius: 20px;
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+
+.level-info {
+	background: rgba(91, 141, 232, 0.12);
+	border: 1px solid rgba(91, 141, 232, 0.25);
+	color: #7aaff0;
+}
+
+.level-warning {
+	background: rgba(240, 165, 0, 0.12);
+	border: 1px solid rgba(240, 165, 0, 0.25);
+	color: #f5c842;
+}
+
+.level-critical {
+	background: rgba(224, 92, 92, 0.12);
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	color: #e89090;
+}
+
+.pagination-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	margin-top: 24px;
+}
+
+.page-btn {
+	width: 34px;
+	height: 34px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 3px;
+	font-size: 13px;
+	color: var(--text-mid);
+	text-decoration: none;
+	border: 1px solid var(--border);
+	background: var(--surface);
+	transition: all .2s;
+}
+
+.page-btn:hover {
+	border-color: var(--gold-border);
+	color: var(--gold);
+}
+
+.page-btn.active {
+	background: var(--gold-dim);
+	border-color: var(--gold-border);
+	color: var(--gold);
+	font-weight: 600;
+}
+
+.page-nav {
+	width: auto;
+	padding: 0 14px;
+	font-size: 12px;
+}
+
+.empty-row td {
+	text-align: center;
+	padding: 40px;
+	color: var(--text-dim);
+}
+</style>
+</head>
+<body>
+	<nav class="navbar">
+		<div class="nav-brand">
+			<span style="font-size: 22px;">📚</span>
+			<h1>
+				Libra<span>Vault</span>
+			</h1>
+		</div>
+		<div class="nav-right">
+			<a th:href="@{/}" class="nav-link">← Catalogue</a> <a
+				th:href="@{/admin/issues}" class="nav-link">📤 Issues</a> <a
+				th:href="@{/admin/users}" class="nav-link">👥 Users</a> <a
+				th:href="@{/admin/reports}" class="nav-link">📊 Reports</a>
+			<form th:action="@{/logout}" method="post" style="margin: 0;">
+				<button type="submit" class="btn-logout">Sign Out</button>
+			</form>
+		</div>
+	</nav>
+	<div class="main">
+		<div class="page-header">
+			<h2>Audit Logs</h2>
+			<p>Complete record of all actions performed in the system</p>
+		</div>
+		<div class="table-card">
+			<table>
+				<thead>
+					<tr>
+						<th>Time</th>
+						<th>Performed By</th>
+						<th>Action</th>
+						<th>Description</th>
+						<th>Level</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="log : ${logs.content}">
+						<td class="td-time"
+							th:text="${#temporals.format(log.timestamp, 'dd MMM yyyy HH:mm')}"></td>
+						<td style="color: var(--gold); font-weight: 500;"
+							th:text="${log.performedBy}"></td>
+						<td class="td-action" th:text="${log.action}"></td>
+						<td class="td-desc" th:text="${log.description}"></td>
+						<td><span th:switch="${log.level.name()}"> <span
+								th:case="'INFO'" class="level-badge level-info">Info</span> <span
+								th:case="'WARNING'" class="level-badge level-warning">Warning</span>
+								<span th:case="'CRITICAL'" class="level-badge level-critical">Critical</span>
+						</span></td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(logs.content)}" class="empty-row">
+						<td colspan="5">No audit logs yet.</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Pagination — guarded against empty sequence -->
+		<div class="pagination-wrap" th:if="${totalPages > 0}">
+			<a class="page-btn page-nav" th:if="${currentPage > 1}"
+				th:href="@{/admin/auditLogs(page=${currentPage - 1})}">← Prev</a> <a
+				th:each="i : ${#numbers.sequence(1, totalPages)}"
+				th:classappend="${currentPage == i} ? ' active'" class="page-btn"
+				th:href="@{/admin/auditLogs(page=${i})}" th:text="${i}"></a> <a
+				class="page-btn page-nav" th:if="${currentPage < totalPages}"
+				th:href="@{/admin/auditLogs(page=${currentPage + 1})}">Next →</a>
+		</div>
+	</div>
+</body>
+</html>

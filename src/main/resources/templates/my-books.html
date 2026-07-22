@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Books — LibraVault</title>
+<link
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap"
+	rel="stylesheet">
+<style>
+:root {
+	--bg: #080c16;
+	--surface: #0f1623;
+	--surface2: #151e30;
+	--gold: #c9a84c;
+	--gold-light: #e8c97a;
+	--gold-dim: rgba(201, 168, 76, 0.12);
+	--gold-border: rgba(201, 168, 76, 0.22);
+	--text: #e2ddd4;
+	--text-dim: #6b7a94;
+	--text-mid: #9aa3b5;
+	--border: rgba(255, 255, 255, 0.06);
+	--green: #4caf7a;
+	--red: #e05c5c;
+	--blue: #5b8de8;
+	--amber: #f0a500;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: 'DM Sans', sans-serif;
+	color: var(--text);
+	min-height: 100vh;
+}
+
+.navbar {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	padding: 0 32px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+}
+
+.navbar::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--gold-border),
+		transparent);
+}
+
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-brand h1 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.nav-brand h1 span {
+	color: var(--gold);
+}
+
+.nav-right {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.nav-link {
+	padding: 8px 14px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-mid);
+	font-size: 12px;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.nav-link:hover {
+	border-color: var(--gold-border);
+	color: var(--text);
+}
+
+.btn-logout {
+	padding: 7px 16px;
+	background: transparent;
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	border-radius: 3px;
+	color: #e07070;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.main {
+	padding: 32px;
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+.flash {
+	padding: 13px 18px;
+	border-radius: 3px;
+	font-size: 13px;
+	margin-bottom: 24px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.flash-success {
+	background: rgba(76, 175, 122, 0.1);
+	border: 1px solid rgba(76, 175, 122, 0.3);
+	color: #6dd4a0;
+}
+
+.flash-error {
+	background: rgba(224, 92, 92, 0.1);
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	color: #e89090;
+}
+
+.page-title {
+	margin-bottom: 32px;
+}
+
+.page-title h2 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 30px;
+	font-weight: 600;
+}
+
+.page-title p {
+	font-size: 13px;
+	color: var(--text-dim);
+	margin-top: 4px;
+}
+
+.section-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.section-header h3 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	font-weight: 600;
+}
+
+.count-badge {
+	padding: 3px 10px;
+	background: var(--gold-dim);
+	border: 1px solid var(--gold-border);
+	border-radius: 20px;
+	font-size: 11px;
+	color: var(--gold);
+	font-weight: 600;
+}
+
+.table-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+	margin-bottom: 36px;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+thead {
+	background: var(--surface2);
+	border-bottom: 1px solid var(--gold-border);
+}
+
+th {
+	padding: 13px 18px;
+	text-align: left;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+}
+
+tbody tr {
+	border-bottom: 1px solid var(--border);
+	transition: background .15s;
+}
+
+tbody tr:last-child {
+	border-bottom: none;
+}
+
+tbody tr:hover {
+	background: var(--surface2);
+}
+
+td {
+	padding: 13px 18px;
+	font-size: 13px;
+	color: var(--text-mid);
+}
+
+.td-title {
+	font-weight: 500;
+	color: var(--text) !important;
+}
+
+.td-fine {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 15px;
+	color: var(--red) !important;
+	font-weight: 600;
+}
+
+.td-fine-zero {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 15px;
+	color: var(--green) !important;
+	font-weight: 600;
+}
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	border-radius: 20px;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.badge::before {
+	content: '';
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.badge-issued {
+	background: rgba(91, 141, 232, 0.12);
+	border: 1px solid rgba(91, 141, 232, 0.3);
+	color: #7aaff0;
+}
+
+.badge-returned {
+	background: rgba(76, 175, 122, 0.12);
+	border: 1px solid rgba(76, 175, 122, 0.3);
+	color: #6dd4a0;
+}
+
+.badge-overdue {
+	background: rgba(224, 92, 92, 0.12);
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	color: #e89090;
+}
+
+.badge-pending {
+	background: rgba(240, 165, 0, 0.12);
+	border: 1px solid rgba(240, 165, 0, 0.3);
+	color: #f5c842;
+}
+
+.badge-ready {
+	background: rgba(76, 175, 122, 0.12);
+	border: 1px solid rgba(76, 175, 122, 0.3);
+	color: #6dd4a0;
+}
+
+.badge-cancelled {
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid var(--border);
+	color: var(--text-dim);
+}
+
+.badge-expired {
+	background: rgba(224, 92, 92, 0.08);
+	border: 1px solid rgba(224, 92, 92, 0.2);
+	color: #c07070;
+}
+
+.badge-fulfilled {
+	background: rgba(91, 141, 232, 0.12);
+	border: 1px solid rgba(91, 141, 232, 0.3);
+	color: #7aaff0;
+}
+
+.empty-row td {
+	text-align: center;
+	padding: 40px;
+	color: var(--text-dim);
+}
+
+.empty-icon {
+	font-size: 32px;
+	display: block;
+	margin-bottom: 10px;
+	opacity: .4;
+}
+
+.btn-sm {
+	padding: 6px 12px;
+	border-radius: 3px;
+	font-size: 11px;
+	font-weight: 500;
+	cursor: pointer;
+	border: 1px solid;
+	text-decoration: none;
+	transition: all .2s;
+	font-family: 'DM Sans', sans-serif;
+}
+
+.btn-cancel-res {
+	background: rgba(224, 92, 92, 0.08);
+	border-color: rgba(224, 92, 92, 0.25);
+	color: #e07070;
+}
+
+.btn-cancel-res:hover {
+	background: rgba(224, 92, 92, 0.18);
+}
+
+.btn-review {
+	background: var(--gold-dim);
+	border-color: var(--gold-border);
+	color: var(--gold);
+}
+
+.btn-review:hover {
+	background: rgba(201, 168, 76, 0.2);
+}
+
+.modal-overlay {
+	visibility: hidden;
+	opacity: 0;
+	transition: visibility 0s .25s, opacity .25s ease;
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.7);
+	z-index: 200;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.modal-overlay.open {
+	visibility: visible;
+	opacity: 1;
+	transition: opacity .25s ease;
+}
+
+.modal {
+	background: var(--surface);
+	border: 1px solid var(--gold-border);
+	border-radius: 4px;
+	padding: 32px;
+	width: 460px;
+	max-width: 95vw;
+	position: relative;
+	transform: scale(0.95);
+	transition: transform .25s ease;
+}
+
+.modal-overlay.open .modal {
+	transform: scale(1);
+}
+
+.modal::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.modal h3 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	color: var(--text);
+	margin-bottom: 4px;
+}
+
+.modal-book-title {
+	color: var(--gold);
+	font-size: 14px;
+	margin-bottom: 16px;
+	font-family: 'DM Sans', sans-serif;
+}
+
+.star-row {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.star {
+	font-size: 28px;
+	cursor: pointer;
+	opacity: .3;
+	transition: opacity .15s;
+	user-select: none;
+}
+
+.star.active {
+	opacity: 1;
+}
+
+.star:hover {
+	opacity: .8;
+}
+
+textarea {
+	width: 100%;
+	background: var(--surface2);
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	padding: 12px;
+	color: var(--text);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 13px;
+	resize: vertical;
+	min-height: 90px;
+	outline: none;
+	transition: border-color .2s;
+}
+
+textarea:focus {
+	border-color: var(--gold-border);
+}
+
+.modal-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	justify-content: flex-end;
+}
+
+.modal-label {
+	font-size: 11px;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+	margin-bottom: 7px;
+	display: block;
+}
+
+.btn-primary-sm {
+	padding: 10px 22px;
+	background: linear-gradient(135deg, var(--gold), #a8782a);
+	color: #1a1208;
+	border: none;
+	border-radius: 3px;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.btn-primary-sm:disabled {
+	opacity: .5;
+	cursor: not-allowed;
+}
+
+.btn-ghost-sm {
+	padding: 10px 18px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-dim);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.rating-hint {
+	font-size: 11px;
+	color: var(--text-dim);
+	margin-bottom: 12px;
+}
+</style>
+</head>
+<body>
+
+	<nav class="navbar">
+		<div class="nav-brand">
+			<span style="font-size: 22px;">📚</span>
+			<h1>
+				Libra<span>Vault</span>
+			</h1>
+		</div>
+		<div class="nav-right">
+			<a th:href="@{/}" class="nav-link">← Catalogue</a> <a
+				th:href="@{/profile}" class="nav-link">👤 Profile</a>
+			<form th:action="@{/logout}" method="post" style="margin: 0;">
+				<button type="submit" class="btn-logout">Sign Out</button>
+			</form>
+		</div>
+	</nav>
+
+	<div class="main">
+
+		<div th:if="${flashMessage}" class="flash flash-success">
+			✓ <span th:text="${flashMessage}"></span>
+		</div>
+		<div th:if="${flashError}" class="flash flash-error">
+			⚠ <span th:text="${flashError}"></span>
+		</div>
+
+		<div class="page-title">
+			<h2>My Library</h2>
+			<p>Track your issued books, reservations, and history</p>
+		</div>
+
+		<!-- ── Issued Books ── -->
+		<div class="section-header">
+			<h3>📖 Issued Books</h3>
+			<span class="count-badge" th:text="${#lists.size(myIssues)}">0</span>
+		</div>
+
+		<div class="table-card">
+			<table>
+				<thead>
+					<tr>
+						<th>Book</th>
+						<th>Author</th>
+						<th>Issue Date</th>
+						<th>Due Date</th>
+						<th>Return Date</th>
+						<th>Status</th>
+						<th>Fine</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="issue : ${myIssues}">
+						<td class="td-title" th:text="${issue.book.title}"></td>
+						<td th:text="${issue.book.author}"></td>
+						<td th:text="${issue.issueDate}"></td>
+						<td th:text="${issue.dueDate != null ? issue.dueDate : '—'}"></td>
+						<td th:text="${issue.returnDate != null ? issue.returnDate : '—'}"></td>
+						<td><th:block th:if="${issue.status != null}">
+								<span th:switch="${issue.status.name()}"> <span
+									th:case="'ISSUED'" class="badge badge-issued">Issued</span> <span
+									th:case="'RETURNED'" class="badge badge-returned">Returned</span>
+									<span th:case="'OVERDUE'" class="badge badge-overdue">Overdue</span>
+									<span th:case="*" class="badge">Unknown</span>
+								</span>
+							</th:block> <span th:unless="${issue.status != null}" class="badge">—</span>
+						</td>
+						<td><th:block th:if="${issue.dueDate != null}">
+								<span
+									th:if="${fineMap != null and fineMap[issue.id] != null
+                                          and fineMap[issue.id].compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+									class="td-fine"
+									th:text="'₹' + ${fineMap[issue.id].toPlainString()}"></span>
+								<span
+									th:unless="${fineMap != null and fineMap[issue.id] != null
+                                              and fineMap[issue.id].compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+									class="td-fine-zero">₹0.00</span>
+							</th:block> <span th:unless="${issue.dueDate != null}"
+							style="color: var(--text-dim);">—</span></td>
+
+						<td>
+							<button
+								th:if="${issue.status != null and issue.status.name() == 'RETURNED'}"
+								class="btn-sm btn-review js-open-review"
+								th:data-book-id="${issue.book.id}"
+								th:data-book-title="${issue.book.title}">⭐ Review</button> <span
+							th:unless="${issue.status != null and issue.status.name() == 'RETURNED'}"
+							style="color: var(--text-dim); font-size: 12px;">—</span>
+						</td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(myIssues)}" class="empty-row">
+						<td colspan="8"><span class="empty-icon">📭</span> You have
+							no issued books.</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- ── Reservations ── -->
+		<div class="section-header">
+			<h3>🔖 My Reservations</h3>
+			<span class="count-badge" th:text="${#lists.size(myReservations)}">0</span>
+		</div>
+
+		<div class="table-card">
+			<table>
+				<thead>
+					<tr>
+						<th>Book</th>
+						<th>Author</th>
+						<th>Reserved On</th>
+						<th>Expires At</th>
+						<th>Status</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="res : ${myReservations}">
+						<td class="td-title" th:text="${res.book.title}"></td>
+						<td th:text="${res.book.author}"></td>
+						<td
+							th:text="${res.reservedAt != null ?
+                        #temporals.format(res.reservedAt,'dd MMM yyyy') : '—'}"></td>
+						<td
+							th:text="${res.expiresAt != null ?
+                        #temporals.format(res.expiresAt,'dd MMM yyyy HH:mm') : '—'}"></td>
+
+						<td><th:block th:if="${res.status != null}">
+								<span th:switch="${res.status.name()}"> <span
+									th:case="'PENDING'" class="badge badge-pending">Pending</span>
+									<span th:case="'READY'" class="badge badge-ready">Ready
+										✓</span> <span th:case="'FULFILLED'" class="badge badge-fulfilled">Fulfilled</span>
+									<span th:case="'CANCELLED'" class="badge badge-cancelled">Cancelled</span>
+									<span th:case="'EXPIRED'" class="badge badge-expired">Expired</span>
+									<span th:case="*" class="badge">Unknown</span>
+								</span>
+							</th:block> <span th:unless="${res.status != null}" class="badge">—</span></td>
+
+						<td>
+							<form
+								th:if="${res.status != null and
+                                      (res.status.name() == 'PENDING' or res.status.name() == 'READY')}"
+								th:action="@{/cancelReservation/{id}(id=${res.id})}"
+								method="post" style="display: inline;"
+								onsubmit="return confirm('Cancel this reservation?')">
+								<button type="submit" class="btn-sm btn-cancel-res">Cancel</button>
+							</form> <span
+							th:unless="${res.status != null and
+                                          (res.status.name() == 'PENDING' or res.status.name() == 'READY')}"
+							style="color: var(--text-dim); font-size: 12px;">—</span>
+						</td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(myReservations)}" class="empty-row">
+						<td colspan="6"><span class="empty-icon">🔖</span> You have
+							no reservations.</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div class="modal-overlay" id="reviewModal" role="dialog"
+		aria-modal="true">
+		<div class="modal" id="reviewModalContent">
+			<h3>Leave a Review</h3>
+			<p class="modal-book-title" id="reviewBookTitle"></p>
+			<form id="reviewForm" method="post">
+				<input type="hidden" th:name="${_csrf.parameterName}"
+					th:value="${_csrf.token}"> <input type="hidden"
+					name="rating" id="ratingInput" value="0"> <label
+					class="modal-label">Your Rating</label>
+				<div class="star-row" role="radiogroup" aria-label="Star rating">
+					<span class="star" data-v="1" role="radio" aria-label="1 star"
+						tabindex="0">★</span> <span class="star" data-v="2" role="radio"
+						aria-label="2 stars" tabindex="0">★</span> <span class="star"
+						data-v="3" role="radio" aria-label="3 stars" tabindex="0">★</span>
+					<span class="star" data-v="4" role="radio" aria-label="4 stars"
+						tabindex="0">★</span> <span class="star" data-v="5" role="radio"
+						aria-label="5 stars" tabindex="0">★</span>
+				</div>
+				<p class="rating-hint" id="ratingHint"
+					style="color: var(--red); display: none;">Please select a
+					rating before submitting.</p>
+
+				<label class="modal-label">Comment (optional)</label>
+				<textarea name="comment"
+					placeholder="Share your thoughts about this book..."
+					maxlength="500"></textarea>
+
+				<div class="modal-actions">
+					<button type="button" class="btn-ghost-sm" onclick="closeReview()">Cancel</button>
+					<button type="submit" id="submitReviewBtn" class="btn-primary-sm">Submit
+						Review</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<script>
+(function () {
+    'use strict';
+
+    const overlay     = document.getElementById('reviewModal');
+    const modalContent= document.getElementById('reviewModalContent');
+    const titleEl     = document.getElementById('reviewBookTitle');
+    const form        = document.getElementById('reviewForm');
+    const ratingInput = document.getElementById('ratingInput');
+    const submitBtn   = document.getElementById('submitReviewBtn');
+    const ratingHint  = document.getElementById('ratingHint');
+
+    // ── Open modal ───────────────────────────────────────────────────────────
+    function openReview(bookId, title) {
+        // ✅ Guard: ignore if already open (prevents multi-click crash)
+        if (overlay.classList.contains('open')) return;
+
+        titleEl.textContent = title;
+        form.action         = '/review/' + bookId;
+        overlay.classList.add('open');
+        resetForm();
+        document.querySelector('.star').focus();
+    }
+
+    // ── Close modal ──────────────────────────────────────────────────────────
+    function closeReview() {
+        overlay.classList.remove('open');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Review';
+    }
+    window.closeReview = closeReview;  // expose for Cancel button onclick
+
+    // ── Reset form state on open ─────────────────────────────────────────────
+    function resetForm() {
+        ratingInput.value = '0';
+        form.querySelector('textarea').value = '';
+        ratingHint.style.display = 'none';
+        document.querySelectorAll('.star').forEach(s => s.classList.remove('active'));
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Review';
+    }
+
+    // ── Star rating ──────────────────────────────────────────────────────────
+    function setRating(val) {
+        ratingInput.value = val;
+        ratingHint.style.display = 'none';
+        document.querySelectorAll('.star').forEach(s => {
+            s.classList.toggle('active', parseInt(s.dataset.v) <= val);
+        });
+    }
+
+    // Star click + keyboard
+    document.querySelectorAll('.star').forEach(star => {
+        star.addEventListener('click', () => setRating(parseInt(star.dataset.v)));
+        star.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') setRating(parseInt(star.dataset.v));
+        });
+    });
+
+    // ── Review buttons ───────────────────────────────────────────────────────
+    document.querySelectorAll('.js-open-review').forEach(btn => {
+        btn.addEventListener('click', () => {
+            openReview(btn.dataset.bookId, btn.dataset.bookTitle);
+        });
+    });
+
+    // ── Form submit ──────────────────────────────────────────────────────────
+    form.addEventListener('submit', e => {
+        if (!ratingInput.value || parseInt(ratingInput.value) < 1) {
+            e.preventDefault();
+            ratingHint.style.display = 'block';
+            return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting…';
+    });
+
+    // ── Close on backdrop click ──────────────────────────────────────────────
+    overlay.addEventListener('click', e => {
+        if (e.target === overlay) closeReview();
+    });
+
+    // ── Close on Escape key ──────────────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) closeReview();
+    });
+
+})();
+</script>
+</body>
+</html>

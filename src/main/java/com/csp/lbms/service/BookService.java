@@ -1,7 +1,8 @@
 package com.csp.lbms.service;
 
-import org.springframework.data.domain.Page;
 import com.csp.lbms.entity.Book;
+import org.springframework.data.domain.Page;
+import java.util.List;
 
 public interface BookService {
 	Page<Book> getAllBooks(int page, String sortField, String sortDir, String keyword, String genre);
@@ -17,4 +18,10 @@ public interface BookService {
 	long availableBooks();
 
 	long issuedBooks();
+
+	List<Book> getAllBooksForExport();
+
+	boolean canDeleteBook(Long id);
+
+	void saveAll(java.util.List<Book> books);
 }

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — LibraVault</title>
+<link
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap"
+	rel="stylesheet">
+<style>
+:root {
+	--bg: #080c16;
+	--surface: #0f1623;
+	--surface2: #151e30;
+	--surface3: #1a2438;
+	--gold: #c9a84c;
+	--gold-light: #e8c97a;
+	--gold-dim: rgba(201, 168, 76, 0.12);
+	--gold-border: rgba(201, 168, 76, 0.22);
+	--text: #e2ddd4;
+	--text-dim: #6b7a94;
+	--text-mid: #9aa3b5;
+	--border: rgba(255, 255, 255, 0.06);
+	--green: #4caf7a;
+	--red: #e05c5c;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: 'DM Sans', sans-serif;
+	color: var(--text);
+	min-height: 100vh;
+}
+
+.navbar {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	padding: 0 32px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+}
+
+.navbar::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--gold-border),
+		transparent);
+}
+
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-brand h1 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.nav-brand h1 span {
+	color: var(--gold);
+}
+
+.nav-right {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.nav-link {
+	padding: 8px 14px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-mid);
+	font-size: 12px;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.nav-link:hover {
+	border-color: var(--gold-border);
+	color: var(--text);
+}
+
+.btn-logout {
+	padding: 7px 16px;
+	background: transparent;
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	border-radius: 3px;
+	color: #e07070;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.main {
+	padding: 40px 32px;
+	max-width: 800px;
+	margin: 0 auto;
+}
+
+.flash {
+	padding: 13px 18px;
+	border-radius: 3px;
+	font-size: 13px;
+	margin-bottom: 20px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.flash-success {
+	background: rgba(76, 175, 122, 0.1);
+	border: 1px solid rgba(76, 175, 122, 0.3);
+	color: #6dd4a0;
+}
+
+.flash-error {
+	background: rgba(224, 92, 92, 0.1);
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	color: #e89090;
+}
+
+.page-title {
+	margin-bottom: 32px;
+}
+
+.page-title h2 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 30px;
+	font-weight: 600;
+}
+
+.page-title p {
+	font-size: 13px;
+	color: var(--text-dim);
+	margin-top: 4px;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.card-header {
+	padding: 18px 24px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface2);
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	position: relative;
+}
+
+.card-header::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.card-header-icon {
+	width: 34px;
+	height: 34px;
+	background: var(--gold-dim);
+	border: 1px solid var(--gold-border);
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 15px;
+}
+
+.card-header h3 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.card-body {
+	padding: 24px;
+}
+
+/* Info rows */
+.info-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.info-row:last-child {
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+.info-key {
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+}
+
+.info-val {
+	font-size: 13px;
+	color: var(--text);
+	font-weight: 500;
+}
+
+.role-badge {
+	padding: 4px 12px;
+	border-radius: 20px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.role-admin {
+	background: var(--gold-dim);
+	border: 1px solid var(--gold-border);
+	color: var(--gold);
+}
+
+.role-user {
+	background: rgba(91, 141, 232, 0.12);
+	border: 1px solid rgba(91, 141, 232, 0.3);
+	color: #7aaff0;
+}
+
+/* Form */
+.form-group {
+	margin-bottom: 16px;
+}
+
+label {
+	display: block;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+	margin-bottom: 7px;
+}
+
+input {
+	width: 100%;
+	background: var(--surface2);
+	border: 1px solid rgba(255, 255, 255, 0.07);
+	border-radius: 3px;
+	padding: 11px 14px;
+	color: var(--text);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 14px;
+	outline: none;
+	transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus {
+	border-color: var(--gold-border);
+	box-shadow: 0 0 0 3px var(--gold-dim);
+}
+
+input::placeholder {
+	color: var(--text-dim);
+}
+
+.btn-save {
+	width: 100%;
+	padding: 12px;
+	background: linear-gradient(135deg, var(--gold), #a8782a);
+	color: #1a1208;
+	border: none;
+	border-radius: 3px;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	cursor: pointer;
+	margin-top: 4px;
+	box-shadow: 0 4px 15px rgba(201, 168, 76, 0.25);
+	transition: all .2s;
+}
+
+.btn-save:hover {
+	opacity: .9;
+	transform: translateY(-1px);
+}
+</style>
+</head>
+<body>
+
+	<nav class="navbar">
+		<div class="nav-brand">
+			<span style="font-size: 22px;">📚</span>
+			<h1>
+				Libra<span>Vault</span>
+			</h1>
+		</div>
+		<div class="nav-right">
+			<a th:href="@{/}" class="nav-link">← Catalogue</a> <a
+				th:href="@{/myBooks}" class="nav-link">📖 My Books</a>
+			<form th:action="@{/logout}" method="post" style="margin: 0;">
+				<button type="submit" class="btn-logout">Sign Out</button>
+			</form>
+		</div>
+	</nav>
+
+	<div class="main">
+
+		<div th:if="${success}" class="flash flash-success">
+			✓ <span th:text="${success}"></span>
+		</div>
+		<div th:if="${error}" class="flash flash-error">
+			⚠ <span th:text="${error}"></span>
+		</div>
+
+		<div class="page-title">
+			<h2>My Profile</h2>
+			<p>View your account details and manage your password</p>
+		</div>
+
+		<div class="grid">
+
+			<!-- Account Info -->
+			<div class="card">
+				<div class="card-header">
+					<div class="card-header-icon">👤</div>
+					<h3>Account Details</h3>
+				</div>
+				<div class="card-body">
+					<div class="info-row">
+						<span class="info-key">Username</span> <span class="info-val"
+							th:text="${user.username}"></span>
+					</div>
+					<div class="info-row">
+						<span class="info-key">Email</span> <span class="info-val"
+							th:text="${user.email != null ? user.email : '—'}"></span>
+					</div>
+					<div class="info-row">
+						<span class="info-key">User ID</span> <span class="info-val"
+							th:text="'#' + ${user.id}"></span>
+					</div>
+					<div class="info-row">
+						<span class="info-key">Role</span> <span
+							th:if="${user.role == 'ROLE_ADMIN'}"
+							class="role-badge role-admin">Admin</span> <span
+							th:unless="${user.role == 'ROLE_ADMIN'}"
+							class="role-badge role-user">User</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Change Password -->
+			<div class="card">
+				<div class="card-header">
+					<div class="card-header-icon">🔑</div>
+					<h3>Change Password</h3>
+				</div>
+				<div class="card-body">
+					<form th:action="@{/changePassword}" method="post">
+						<div class="form-group">
+							<label>Current Password</label> <input type="password"
+								name="currentPassword" placeholder="Enter current password"
+								required>
+						</div>
+						<div class="form-group">
+							<label>New Password</label> <input type="password"
+								name="newPassword" placeholder="Min 6 characters" required>
+						</div>
+						<div class="form-group">
+							<label>Confirm New Password</label> <input type="password"
+								name="confirmNewPassword" placeholder="Repeat new password"
+								required>
+						</div>
+						<button type="submit" class="btn-save">Update Password</button>
+					</form>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</body>
+</html>

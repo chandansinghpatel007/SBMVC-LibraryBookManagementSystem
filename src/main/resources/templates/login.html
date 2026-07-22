@@ -1,285 +1,376 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — LibraVault</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0a0e1a;
-            --surface: #111827;
-            --surface2: #1a2235;
-            --gold: #c9a84c;
-            --gold-light: #e8c97a;
-            --gold-dim: rgba(201,168,76,0.15);
-            --text: #e8e4d9;
-            --text-dim: #7a8499;
-            --border: rgba(201,168,76,0.2);
-            --error: #e05c5c;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — LibraVault</title>
+<link
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap"
+	rel="stylesheet">
+<style>
+:root {
+	--bg: #0a0e1a;
+	--surface: #111827;
+	--surface2: #1a2235;
+	--gold: #c9a84c;
+	--gold-light: #e8c97a;
+	--gold-dim: rgba(201, 168, 76, 0.15);
+	--text: #e8e4d9;
+	--text-dim: #7a8499;
+	--border: rgba(201, 168, 76, 0.2);
+}
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
 
-        body {
-            background: var(--bg);
-            font-family: 'DM Sans', sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            position: relative;
-        }
+body {
+	background: var(--bg);
+	font-family: 'DM Sans', sans-serif;
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	position: relative;
+}
 
-        /* Animated background */
-        body::before {
-            content: '';
-            position: fixed;
-            width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
-            top: -200px; right: -200px;
-            animation: drift 8s ease-in-out infinite alternate;
-            pointer-events: none;
-        }
-        body::after {
-            content: '';
-            position: fixed;
-            width: 400px; height: 400px;
-            background: radial-gradient(circle, rgba(99,130,201,0.07) 0%, transparent 70%);
-            bottom: -100px; left: -100px;
-            animation: drift 10s ease-in-out infinite alternate-reverse;
-            pointer-events: none;
-        }
+body::before {
+	content: '';
+	position: fixed;
+	width: 600px;
+	height: 600px;
+	background: radial-gradient(circle, rgba(201, 168, 76, 0.06) 0%,
+		transparent 70%);
+	top: -200px;
+	right: -200px;
+	animation: drift 8s ease-in-out infinite alternate;
+	pointer-events: none;
+}
 
-        @keyframes drift {
-            from { transform: translate(0, 0) scale(1); }
-            to   { transform: translate(40px, 30px) scale(1.1); }
-        }
+body::after {
+	content: '';
+	position: fixed;
+	width: 400px;
+	height: 400px;
+	background: radial-gradient(circle, rgba(99, 130, 201, 0.07) 0%,
+		transparent 70%);
+	bottom: -100px;
+	left: -100px;
+	animation: drift 10s ease-in-out infinite alternate-reverse;
+	pointer-events: none;
+}
 
-        /* Book spine pattern */
-        .bg-spines {
-            position: fixed;
-            left: 0; top: 0;
-            width: 100%; height: 100%;
-            display: flex;
-            gap: 3px;
-            opacity: 0.04;
-            pointer-events: none;
-        }
-        .spine {
-            flex: 1;
-            background: linear-gradient(to bottom, var(--gold), transparent 40%, var(--gold) 100%);
-            min-width: 8px;
-        }
-        .spine:nth-child(even) { opacity: 0.5; margin-top: 20px; }
-        .spine:nth-child(3n)   { opacity: 0.8; margin-top: -10px; }
+@keyframes drift {
+	from {transform: translate(0, 0) scale(1)
+}
 
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 52px 48px;
-            width: 420px;
-            position: relative;
-            z-index: 10;
-            animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
-            box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
-        }
+to {
+	transform: translate(40px, 30px) scale(1.1)
+}
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
+}
+.bg-spines {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	gap: 3px;
+	opacity: .04;
+	pointer-events: none;
+}
 
-        /* Gold top accent */
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 48px; right: 48px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--gold), transparent);
-        }
+.spine {
+	flex: 1;
+	background: linear-gradient(to bottom, var(--gold), transparent 40%,
+		var(--gold) 100%);
+	min-width: 8px;
+}
 
-        .logo {
-            text-align: center;
-            margin-bottom: 36px;
-        }
-        .logo-icon {
-            font-size: 32px;
-            margin-bottom: 8px;
-        }
-        .logo h1 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 28px;
-            font-weight: 600;
-            color: var(--text);
-            letter-spacing: 0.05em;
-        }
-        .logo span {
-            color: var(--gold);
-        }
-        .logo p {
-            font-size: 12px;
-            color: var(--text-dim);
-            letter-spacing: 0.15em;
-            text-transform: uppercase;
-            margin-top: 4px;
-        }
+.spine:nth-child(even) {
+	opacity: .5;
+	margin-top: 20px;
+}
 
-        .alert {
-            padding: 12px 16px;
-            border-radius: 3px;
-            font-size: 13px;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            animation: fadeIn 0.3s ease;
-        }
-        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+.spine:nth-child(3n) {
+	opacity: .8;
+	margin-top: -10px;
+}
 
-        .alert-danger {
-            background: rgba(224,92,92,0.1);
-            border: 1px solid rgba(224,92,92,0.3);
-            color: #f09090;
-        }
-        .alert-success {
-            background: rgba(80,180,120,0.1);
-            border: 1px solid rgba(80,180,120,0.3);
-            color: #80d4a8;
-        }
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	padding: 48px 44px;
+	width: 420px;
+	position: relative;
+	z-index: 10;
+	animation: slideUp .6s cubic-bezier(.16, 1, .3, 1) both;
+	box-shadow: 0 40px 80px rgba(0, 0, 0, .5), 0 0 0 1px
+		rgba(255, 255, 255, .03);
+}
 
-        .form-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--text-dim);
-            margin-bottom: 8px;
-        }
-        input {
-            width: 100%;
-            background: var(--surface2);
-            border: 1px solid rgba(255,255,255,0.07);
-            border-radius: 3px;
-            padding: 13px 16px;
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-            font-size: 14px;
-            transition: border-color 0.2s, box-shadow 0.2s;
-            outline: none;
-        }
-        input:focus {
-            border-color: var(--gold);
-            box-shadow: 0 0 0 3px var(--gold-dim);
-        }
-        input::placeholder { color: var(--text-dim); }
+@keyframes slideUp {
+	from {opacity: 0;
+	transform: translateY(30px)
+}
 
-        .btn-primary {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, var(--gold), #a8782a);
-            color: #1a1208;
-            border: none;
-            border-radius: 3px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
-            box-shadow: 0 4px 20px rgba(201,168,76,0.25);
-        }
-        .btn-primary:hover {
-            opacity: 0.92;
-            transform: translateY(-1px);
-            box-shadow: 0 8px 28px rgba(201,168,76,0.35);
-        }
-        .btn-primary:active { transform: translateY(0); }
+to {
+	opacity: 1;
+	transform: translateY(0)
+}
 
-        .footer-link {
-            text-align: center;
-            margin-top: 28px;
-            font-size: 13px;
-            color: var(--text-dim);
-        }
-        .footer-link a {
-            color: var(--gold);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-        .footer-link a:hover { color: var(--gold-light); }
+}
+.card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 44px;
+	right: 44px;
+	height: 2px;
+	background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
 
-        .divider {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 28px 0;
-        }
-        .divider::before, .divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--border);
-        }
-        .divider span {
-            font-size: 11px;
-            color: var(--text-dim);
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-        }
-    </style>
+.logo {
+	text-align: center;
+	margin-bottom: 32px;
+}
+
+.logo-icon {
+	font-size: 32px;
+	margin-bottom: 8px;
+}
+
+.logo h1 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 28px;
+	font-weight: 600;
+	color: var(--text);
+	letter-spacing: .05em;
+}
+
+.logo h1 span {
+	color: var(--gold);
+}
+
+.logo p {
+	font-size: 11px;
+	color: var(--text-dim);
+	letter-spacing: .15em;
+	text-transform: uppercase;
+	margin-top: 4px;
+}
+
+.alert {
+	padding: 11px 15px;
+	border-radius: 3px;
+	font-size: 13px;
+	margin-bottom: 22px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.alert-danger {
+	background: rgba(224, 92, 92, .1);
+	border: 1px solid rgba(224, 92, 92, .3);
+	color: #f09090;
+}
+
+.alert-success {
+	background: rgba(80, 180, 120, .1);
+	border: 1px solid rgba(80, 180, 120, .3);
+	color: #80d4a8;
+}
+
+.form-group {
+	margin-bottom: 18px;
+}
+
+label {
+	display: block;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+	margin-bottom: 8px;
+}
+
+input[type="text"], input[type="password"], input[type="email"] {
+	width: 100%;
+	background: var(--surface2);
+	border: 1px solid rgba(255, 255, 255, .07);
+	border-radius: 3px;
+	padding: 12px 14px;
+	color: var(--text);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 14px;
+	outline: none;
+	transition: border-color .2s, box-shadow .2s;
+}
+
+input:focus {
+	border-color: var(--gold);
+	box-shadow: 0 0 0 3px var(--gold-dim);
+}
+
+input::placeholder {
+	color: var(--text-dim);
+}
+
+/* ✅ Remember Me row */
+.remember-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.remember-row input[type="checkbox"] {
+	width: 15px;
+	height: 15px;
+	accent-color: var(--gold);
+	cursor: pointer;
+}
+
+.remember-row label {
+	text-transform: none;
+	font-size: 13px;
+	margin: 0;
+	cursor: pointer;
+	letter-spacing: 0;
+	color: var(--text-dim);
+}
+
+.btn-primary {
+	width: 100%;
+	padding: 13px;
+	background: linear-gradient(135deg, var(--gold), #a8782a);
+	color: #1a1208;
+	border: none;
+	border-radius: 3px;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	cursor: pointer;
+	margin-top: 4px;
+	transition: all .2s;
+	box-shadow: 0 4px 18px rgba(201, 168, 76, .25);
+}
+
+.btn-primary:hover {
+	opacity: .9;
+	transform: translateY(-1px);
+	box-shadow: 0 8px 26px rgba(201, 168, 76, .35);
+}
+
+.divider {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 26px 0;
+}
+
+.divider::before, .divider::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: var(--border);
+}
+
+.divider span {
+	font-size: 11px;
+	color: var(--text-dim);
+	letter-spacing: .1em;
+	text-transform: uppercase;
+}
+
+.footer-link {
+	text-align: center;
+	font-size: 13px;
+	color: var(--text-dim);
+}
+
+.footer-link a {
+	color: var(--gold);
+	text-decoration: none;
+	transition: color .2s;
+}
+
+.footer-link a:hover {
+	color: var(--gold-light);
+}
+</style>
 </head>
 <body>
-    <div class="bg-spines">
-        <div class="spine"></div><div class="spine"></div><div class="spine"></div>
-        <div class="spine"></div><div class="spine"></div><div class="spine"></div>
-        <div class="spine"></div><div class="spine"></div><div class="spine"></div>
-        <div class="spine"></div><div class="spine"></div><div class="spine"></div>
-        <div class="spine"></div><div class="spine"></div><div class="spine"></div>
-    </div>
+	<div class="bg-spines">
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+		<div class="spine"></div>
+	</div>
 
-    <div class="card">
-        <div class="logo">
-            <div class="logo-icon">📚</div>
-            <h1>Libra<span>Vault</span></h1>
-            <p>Library Management System</p>
-        </div>
+	<div class="card">
+		<div class="logo">
+			<div class="logo-icon">📚</div>
+			<h1>
+				Libra<span>Vault</span>
+			</h1>
+			<p>Library Management System</p>
+		</div>
 
-        <div th:if="${param.error}" class="alert alert-danger">
-            ⚠ Invalid username or password. Please try again.
-        </div>
-        <div th:if="${param.logout}" class="alert alert-success">
-            ✓ You have been signed out successfully.
-        </div>
-        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+		<!-- ✅ Error from Spring Security ?error param -->
+		<div th:if="${param.error}" class="alert alert-danger">⚠ Invalid
+			username or password.</div>
+		<!-- ✅ Logout success -->
+		<div th:if="${param.logout}" class="alert alert-success">✓ You
+			have been signed out.</div>
+		<!-- ✅ Post-registration success -->
+		<div th:if="${success}" class="alert alert-success"
+			th:text="${success}"></div>
 
-        <form th:action="@{/login}" method="post">
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username"
-                       placeholder="Enter your username" required autocomplete="username">
-            </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password"
-                       placeholder="Enter your password" required autocomplete="current-password">
-            </div>
-            <button type="submit" class="btn-primary">Sign In</button>
-        </form>
+		<!-- ✅ th:action injects CSRF token automatically -->
+		<form th:action="@{/login}" method="post">
+			<div class="form-group">
+				<label>Username</label> <input type="text" name="username"
+					placeholder="Enter your username" required autocomplete="username">
+			</div>
+			<div class="form-group">
+				<label>Password</label> <input type="password" name="password"
+					placeholder="Enter your password" required
+					autocomplete="current-password">
+			</div>
 
-        <div class="divider"><span>New here?</span></div>
+			<!-- ✅ Remember Me checkbox — wired to Spring Security rememberMe() -->
+			<div class="remember-row">
+				<input type="checkbox" id="remember-me" name="remember-me">
+				<label for="remember-me">Remember me for 7 days</label>
+			</div>
 
-        <div class="footer-link">
-            Don't have an account? <a th:href="@{/register}">Create one →</a>
-        </div>
-    </div>
+			<button type="submit" class="btn-primary">Sign In</button>
+		</form>
+
+		<div class="divider">
+			<span>New here?</span>
+		</div>
+		<div class="footer-link">
+			Don't have an account? <a th:href="@{/register}">Create one →</a>
+		</div>
+	</div>
 </body>
 </html>

@@ -1,42 +1,844 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Edit Book</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Book — LibraVault</title>
+<link
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap"
+	rel="stylesheet">
+<style>
+:root {
+	--bg: #080c16;
+	--surface: #0f1623;
+	--surface2: #151e30;
+	--surface3: #1a2438;
+	--gold: #c9a84c;
+	--gold-light: #e8c97a;
+	--gold-dim: rgba(201, 168, 76, 0.12);
+	--gold-border: rgba(201, 168, 76, 0.22);
+	--text: #e2ddd4;
+	--text-dim: #6b7a94;
+	--text-mid: #9aa3b5;
+	--border: rgba(255, 255, 255, 0.06);
+	--green: #4caf7a;
+	--red: #e05c5c;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: 'DM Sans', sans-serif;
+	color: var(--text);
+	min-height: 100vh;
+}
+
+body::before {
+	content: '';
+	position: fixed;
+	width: 500px;
+	height: 500px;
+	background: radial-gradient(circle, rgba(201, 168, 76, 0.04) 0%,
+		transparent 70%);
+	top: 0;
+	right: 0;
+	pointer-events: none;
+	animation: glow 8s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+	from {transform: translate(0, 0)
+}
+
+to {
+	transform: translate(-30px, 40px)
+}
+
+}
+
+/* Navbar */
+.navbar {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	padding: 0 32px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+}
+
+.navbar::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--gold-border),
+		transparent);
+}
+
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-brand h1 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.nav-brand h1 span {
+	color: var(--gold);
+}
+
+.nav-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+	color: var(--text-dim);
+}
+
+.breadcrumb a {
+	color: var(--text-dim);
+	text-decoration: none;
+	transition: color .2s;
+}
+
+.breadcrumb a:hover {
+	color: var(--gold);
+}
+
+.breadcrumb-current {
+	color: var(--gold);
+}
+
+.btn-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 16px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-mid);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.btn-back:hover {
+	border-color: var(--gold-border);
+	color: var(--text);
+}
+
+.main {
+	padding: 40px 32px;
+	max-width: 900px;
+	margin: 0 auto;
+}
+
+@keyframes fadeUp {
+	from {opacity: 0;
+	transform: translateY(18px)
+}
+
+to {
+	opacity: 1;
+	transform: translateY(0)
+}
+
+}
+.page-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	margin-bottom: 24px;
+	animation: fadeUp .5s ease both;
+}
+
+.page-header h2 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 32px;
+	font-weight: 600;
+}
+
+.page-header p {
+	font-size: 13px;
+	color: var(--text-dim);
+	margin-top: 5px;
+}
+
+.book-id-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 16px;
+	background: var(--gold-dim);
+	border: 1px solid var(--gold-border);
+	border-radius: 20px;
+	font-size: 12px;
+	color: var(--gold);
+	font-weight: 500;
+	letter-spacing: .06em;
+}
+
+.book-id-pill span {
+	opacity: .6;
+}
+
+.edit-notice {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 20px;
+	background: rgba(201, 168, 76, 0.08);
+	border: 1px solid var(--gold-border);
+	border-radius: 4px;
+	margin-bottom: 24px;
+	animation: fadeUp .5s .05s ease both;
+}
+
+.edit-notice-text {
+	font-size: 13px;
+	color: var(--text-mid);
+	line-height: 1.5;
+}
+
+.edit-notice-text strong {
+	color: var(--gold-light);
+}
+
+.layout {
+	display: grid;
+	grid-template-columns: 1fr 280px;
+	gap: 20px;
+	align-items: start;
+}
+
+.form-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+	animation: fadeUp .5s .1s ease both;
+	box-shadow: 0 30px 60px rgba(0, 0, 0, .25);
+}
+
+.form-card-header {
+	padding: 18px 28px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface2);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	position: relative;
+}
+
+.form-card-header::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+	background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.form-card-header-icon {
+	width: 38px;
+	height: 38px;
+	background: var(--gold-dim);
+	border: 1px solid var(--gold-border);
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 17px;
+}
+
+.form-card-header h3 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.form-card-header p {
+	font-size: 12px;
+	color: var(--text-dim);
+	margin-top: 1px;
+}
+
+.form-body {
+	padding: 28px;
+}
+
+.form-section {
+	margin-bottom: 26px;
+}
+
+.form-section:last-child {
+	margin-bottom: 0;
+}
+
+.form-section-title {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: .15em;
+	text-transform: uppercase;
+	color: var(--gold);
+	margin-bottom: 14px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--gold-dim);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.form-section-title::before {
+	content: '';
+	width: 3px;
+	height: 10px;
+	background: var(--gold);
+	border-radius: 2px;
+}
+
+.form-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+.form-group {
+	margin-bottom: 16px;
+}
+
+.form-group:last-child {
+	margin-bottom: 0;
+}
+
+label {
+	display: block;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+	margin-bottom: 7px;
+}
+
+input, select {
+	width: 100%;
+	background: var(--surface2);
+	border: 1px solid rgba(255, 255, 255, .07);
+	border-radius: 3px;
+	padding: 11px 14px;
+	color: var(--text);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 14px;
+	outline: none;
+	transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+input:focus, select:focus {
+	border-color: var(--gold-border);
+	box-shadow: 0 0 0 3px var(--gold-dim);
+	background: var(--surface3);
+}
+
+input::placeholder {
+	color: var(--text-dim);
+	font-size: 13px;
+}
+
+input.prefilled {
+	border-color: rgba(201, 168, 76, .15);
+}
+
+select option {
+	background: var(--surface2);
+}
+
+/* Validation error */
+.field-error {
+	font-size: 11px;
+	color: #e89090;
+	margin-top: 5px;
+}
+
+input.error, select.error {
+	border-color: rgba(224, 92, 92, .5);
+}
+
+/* Availability toggle */
+.avail-toggle {
+	display: flex;
+	background: var(--surface2);
+	border: 1px solid rgba(255, 255, 255, .07);
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.avail-option {
+	flex: 1;
+	position: relative;
+	cursor: pointer;
+}
+
+.avail-option input[type="radio"] {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.avail-option-label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 12px 16px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--text-dim);
+	transition: all .2s;
+	cursor: pointer;
+	border-right: 1px solid rgba(255, 255, 255, .06);
+}
+
+.avail-option:last-child .avail-option-label {
+	border-right: none;
+}
+
+.avail-option:hover .avail-option-label {
+	color: var(--text-mid);
+	background: var(--surface3);
+}
+
+.avail-option.active-available .avail-option-label {
+	background: rgba(76, 175, 122, .1);
+	color: #6dd4a0;
+}
+
+.avail-option.active-issued .avail-option-label {
+	background: rgba(224, 92, 92, .1);
+	color: #e89090;
+}
+
+.form-footer {
+	padding: 20px 28px;
+	border-top: 1px solid var(--border);
+	background: var(--surface2);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.form-footer-hint {
+	font-size: 12px;
+	color: var(--text-dim);
+}
+
+.form-footer-actions {
+	display: flex;
+	gap: 10px;
+}
+
+.btn-cancel {
+	padding: 10px 22px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-dim);
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	cursor: pointer;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.btn-cancel:hover {
+	border-color: rgba(255, 255, 255, .15);
+	color: var(--text-mid);
+}
+
+.btn-update {
+	padding: 10px 28px;
+	background: linear-gradient(135deg, var(--gold), #a8782a);
+	color: #1a1208;
+	border: none;
+	border-radius: 3px;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	cursor: pointer;
+	box-shadow: 0 4px 15px rgba(201, 168, 76, .25);
+	transition: all .2s;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.btn-update:hover {
+	opacity: .9;
+	transform: translateY(-1px);
+	box-shadow: 0 8px 24px rgba(201, 168, 76, .35);
+}
+
+/* Side panel */
+.side-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	animation: fadeUp .5s .18s ease both;
+}
+
+.side-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.side-card-header {
+	padding: 14px 18px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface2);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+}
+
+.side-card-body {
+	padding: 18px;
+}
+
+.snapshot-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--border);
+	font-size: 12px;
+}
+
+.snapshot-row:last-child {
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
+.snapshot-key {
+	color: var(--text-dim);
+}
+
+.snapshot-val {
+	color: var(--text-mid);
+	font-weight: 500;
+	text-align: right;
+	max-width: 140px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.snapshot-val.gold {
+	color: var(--gold);
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 14px;
+}
+
+.snapshot-val.green {
+	color: #6dd4a0;
+}
+
+.snapshot-val.red {
+	color: #e89090;
+}
+
+.tip-item {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 12px;
+	font-size: 12px;
+	color: var(--text-dim);
+	line-height: 1.5;
+}
+
+.tip-item:last-child {
+	margin-bottom: 0;
+}
+
+.tip-dot {
+	width: 16px;
+	height: 16px;
+	background: var(--gold-dim);
+	border: 1px solid var(--gold-border);
+	border-radius: 50%;
+	flex-shrink: 0;
+	margin-top: 1px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 9px;
+	color: var(--gold);
+}
+
+@media ( max-width :768px) {
+	.layout {
+		grid-template-columns: 1fr;
+	}
+	.side-panel {
+		order: -1;
+	}
+	.form-row {
+		grid-template-columns: 1fr;
+	}
+	.main {
+		padding: 24px 16px;
+	}
+}
+</style>
 </head>
 <body>
-<div class="container mt-5">
-    <h2>Edit Book</h2>
-    <form th:action="@{/saveBook}" th:object="${book}" method="post">
-        <!-- ✅ Hidden id field to preserve book ID on update -->
-        <input type="hidden" th:field="*{id}">
-        <div class="mb-3">
-            <label>Title</label>
-            <input type="text" th:field="*{title}" class="form-control">
-        </div>
-        <div class="mb-3">
-            <label>Author</label>
-            <input type="text" th:field="*{author}" class="form-control">
-        </div>
-        <div class="mb-3">
-            <label>Genre</label>
-            <input type="text" th:field="*{genre}" class="form-control">
-        </div>
-        <div class="mb-3">
-            <label>Price</label>
-            <input type="number" step="0.01" th:field="*{price}" class="form-control">
-        </div>
-        <div class="mb-3">
-            <label>Availability</label>
-            <select th:field="*{availability}" class="form-control">
-                <option value="true">Available</option>
-                <option value="false">Issued</option>
-            </select>
-        </div>
-        <button type="submit" class="btn btn-primary">Update</button>
-        <a th:href="@{/}" class="btn btn-secondary ms-2">Cancel</a>
-    </form>
-</div>
+
+	<nav class="navbar">
+		<div class="nav-brand">
+			<span style="font-size: 22px;">📚</span>
+			<h1>
+				Libra<span>Vault</span>
+			</h1>
+		</div>
+		<div class="nav-right">
+			<div class="breadcrumb">
+				<a th:href="@{/}">Catalogue</a> <span style="opacity: .4;">›</span>
+				<span class="breadcrumb-current">Edit Book</span>
+			</div>
+			<a th:href="@{/}" class="btn-back">← Back</a>
+		</div>
+	</nav>
+
+	<div class="main">
+
+		<div class="page-header">
+			<div>
+				<h2>Edit Book</h2>
+				<p>Update the details of this book in the collection</p>
+			</div>
+			<div class="book-id-pill">
+				<span>Book ID</span> #<span th:text="${book.id}">—</span>
+			</div>
+		</div>
+
+		<div class="edit-notice">
+			<span style="font-size: 18px;">✏️</span>
+			<div class="edit-notice-text">
+				You are editing <strong th:text="${book.title}">this book</strong>.
+				All fields are pre-filled — modify only what needs to change.
+			</div>
+		</div>
+
+		<div class="layout">
+
+			<!-- Main Form -->
+			<div class="form-card">
+				<div class="form-card-header">
+					<div class="form-card-header-icon">✏️</div>
+					<div>
+						<h3>Update Book Details</h3>
+						<p>Changes are saved immediately on submit</p>
+					</div>
+				</div>
+
+				<form th:action="@{/saveBook}" th:object="${book}" method="post">
+					<input type="hidden" th:field="*{id}">
+
+					<div class="form-body">
+
+						<!-- Basic Info -->
+						<div class="form-section">
+							<div class="form-section-title">Basic Information</div>
+							<div class="form-row">
+								<div class="form-group">
+									<label>Title</label> <input type="text" th:field="*{title}"
+										th:class="${#fields.hasErrors('title')} ? 'prefilled error' : 'prefilled'"
+										placeholder="Book title" required>
+									<div th:if="${#fields.hasErrors('title')}" class="field-error"
+										th:errors="*{title}"></div>
+								</div>
+								<div class="form-group">
+									<label>Author</label> <input type="text" th:field="*{author}"
+										th:class="${#fields.hasErrors('author')} ? 'prefilled error' : 'prefilled'"
+										placeholder="Author name" required>
+									<div th:if="${#fields.hasErrors('author')}" class="field-error"
+										th:errors="*{author}"></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Catalogue Details -->
+						<div class="form-section">
+							<div class="form-section-title">Catalogue Details</div>
+							<div class="form-row">
+								<div class="form-group">
+									<label>Genre</label> <select th:field="*{genre}"
+										th:class="${#fields.hasErrors('genre')} ? 'error' : ''"
+										required>
+										<option value="">-- Select Genre --</option>
+										<option value="Programming">Programming</option>
+										<option value="Fiction">Fiction</option>
+										<option value="Science">Science</option>
+										<option value="History">History</option>
+										<option value="Mathematics">Mathematics</option>
+										<option value="Other">Other</option>
+									</select>
+									<div th:if="${#fields.hasErrors('genre')}" class="field-error"
+										th:errors="*{genre}"></div>
+								</div>
+								<div class="form-group">
+									<label>Price (₹)</label> <input type="number" step="0.01"
+										min="0" th:field="*{price}"
+										th:class="${#fields.hasErrors('price')} ? 'prefilled error' : 'prefilled'"
+										placeholder="0.00" required>
+									<div th:if="${#fields.hasErrors('price')}" class="field-error"
+										th:errors="*{price}"></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Availability -->
+						<div class="form-section" style="margin-bottom: 0;">
+							<div class="form-section-title">Availability Status</div>
+							<div class="avail-toggle" id="availToggle">
+								<label class="avail-option" id="opt-available"> <input
+									type="radio" name="availability" value="true"
+									th:checked="${book.availability != null and book.availability}">
+									<div class="avail-option-label">✅ Available</div>
+								</label> <label class="avail-option" id="opt-issued"> <input
+									type="radio" name="availability" value="false"
+									th:checked="${book.availability == null or !book.availability}">
+									<div class="avail-option-label">📤 Issued</div>
+								</label>
+							</div>
+						</div>
+
+					</div>
+
+					<div class="form-footer">
+						<div class="form-footer-hint">🔒 ID is locked and cannot be
+							changed</div>
+						<div class="form-footer-actions">
+							<a th:href="@{/}" class="btn-cancel">Discard</a>
+							<button type="submit" class="btn-update">💾 Save Changes</button>
+						</div>
+					</div>
+				</form>
+			</div>
+
+			<!-- Side Panel -->
+			<div class="side-panel">
+
+				<!-- Current Values Snapshot -->
+				<div class="side-card">
+					<div class="side-card-header">📋 Current Values</div>
+					<div class="side-card-body">
+						<div class="snapshot-row">
+							<span class="snapshot-key">ID</span> <span class="snapshot-val"
+								th:text="'#' + ${book.id}"></span>
+						</div>
+						<div class="snapshot-row">
+							<span class="snapshot-key">Title</span> <span
+								class="snapshot-val" th:text="${book.title}"></span>
+						</div>
+						<div class="snapshot-row">
+							<span class="snapshot-key">Author</span> <span
+								class="snapshot-val" th:text="${book.author}"></span>
+						</div>
+						<div class="snapshot-row">
+							<span class="snapshot-key">Genre</span> <span
+								class="snapshot-val" th:text="${book.genre}"></span>
+						</div>
+						<div class="snapshot-row">
+							<span class="snapshot-key">Price</span> <span
+								class="snapshot-val gold" th:text="'₹' + ${book.price}"></span>
+						</div>
+						<div class="snapshot-row">
+							<span class="snapshot-key">Status</span> <span
+								class="snapshot-val green" th:if="${book.availability}">Available</span>
+							<span class="snapshot-val red" th:unless="${book.availability}">Issued</span>
+						</div>
+						<div class="snapshot-row">
+							<span class="snapshot-key">Avg Rating</span> <span
+								class="snapshot-val gold"
+								th:text="${#numbers.formatDecimal(book.averageRating,1,1)} + ' ★'"></span>
+						</div>
+					</div>
+				</div>
+
+				<!-- Tips -->
+				<div class="side-card">
+					<div class="side-card-header">💡 Quick Tips</div>
+					<div class="side-card-body">
+						<div class="tip-item">
+							<div class="tip-dot">1</div>
+							<span>All fields are pre-filled — only edit what needs
+								updating.</span>
+						</div>
+						<div class="tip-item">
+							<div class="tip-dot">2</div>
+							<span>Toggle status to <em>Available</em> when a book is
+								returned by a user.
+							</span>
+						</div>
+						<div class="tip-item">
+							<div class="tip-dot">3</div>
+							<span>Click <em>Discard</em> to cancel without saving
+								changes.
+							</span>
+						</div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	<script>
+    const optAvailable = document.getElementById('opt-available');
+    const optIssued    = document.getElementById('opt-issued');
+
+    function updateToggle() {
+        const val = document.querySelector('input[name="availability"]:checked')?.value;
+        optAvailable.classList.remove('active-available');
+        optIssued.classList.remove('active-issued');
+        if (val === 'true')  optAvailable.classList.add('active-available');
+        if (val === 'false') optIssued.classList.add('active-issued');
+    }
+
+    document.querySelectorAll('input[name="availability"]')
+            .forEach(r => r.addEventListener('change', updateToggle));
+    updateToggle();
+</script>
 </body>
 </html>

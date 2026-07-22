@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports — LibraVault</title>
+<link
+	href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&display=swap"
+	rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+	--bg: #080c16;
+	--surface: #0f1623;
+	--surface2: #151e30;
+	--gold: #c9a84c;
+	--gold-dim: rgba(201, 168, 76, 0.12);
+	--gold-border: rgba(201, 168, 76, 0.22);
+	--text: #e2ddd4;
+	--text-dim: #6b7a94;
+	--text-mid: #9aa3b5;
+	--border: rgba(255, 255, 255, 0.06);
+	--green: #4caf7a;
+	--red: #e05c5c;
+	--blue: #5b8de8;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--bg);
+	font-family: 'DM Sans', sans-serif;
+	color: var(--text);
+	min-height: 100vh;
+}
+
+.navbar {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	padding: 0 32px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	position: relative;
+}
+
+.navbar::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, var(--gold-border),
+		transparent);
+}
+
+.nav-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-brand h1 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 22px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.nav-brand h1 span {
+	color: var(--gold);
+}
+
+.nav-right {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.nav-link {
+	padding: 8px 14px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	color: var(--text-mid);
+	font-size: 12px;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.nav-link:hover {
+	border-color: var(--gold-border);
+	color: var(--text);
+}
+
+.btn-logout {
+	padding: 7px 16px;
+	background: transparent;
+	border: 1px solid rgba(224, 92, 92, 0.3);
+	border-radius: 3px;
+	color: #e07070;
+	font-family: 'DM Sans', sans-serif;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.main {
+	padding: 32px;
+	max-width: 1200px;
+	margin: 0 auto;
+}
+
+.page-header {
+	margin-bottom: 32px;
+}
+
+.page-header h2 {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 30px;
+	font-weight: 600;
+}
+
+.page-header p {
+	font-size: 13px;
+	color: var(--text-dim);
+	margin-top: 4px;
+}
+
+/* Stat cards */
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 16px;
+	margin-bottom: 32px;
+}
+
+.stat-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	padding: 20px 22px;
+	position: relative;
+	overflow: hidden;
+}
+
+.stat-card::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+}
+
+.stat-card.blue::before {
+	background: linear-gradient(90deg, transparent, var(--blue), transparent);
+}
+
+.stat-card.green::before {
+	background: linear-gradient(90deg, transparent, var(--green),
+		transparent);
+}
+
+.stat-card.red::before {
+	background: linear-gradient(90deg, transparent, var(--red), transparent);
+}
+
+.stat-card.gold::before {
+	background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.stat-label {
+	font-size: 11px;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--text-dim);
+	font-weight: 500;
+	margin-bottom: 10px;
+}
+
+.stat-value {
+	font-family: 'Cormorant Garamond', serif;
+	font-size: 36px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.stat-value.blue {
+	color: var(--blue);
+}
+
+.stat-value.green {
+	color: var(--green);
+}
+
+.stat-value.red {
+	color: var(--red);
+}
+
+.stat-value.gold {
+	color: var(--gold);
+}
+
+/* Charts */
+.charts-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px;
+	margin-bottom: 32px;
+}
+
+.chart-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.chart-card.full {
+	grid-column: 1/-1;
+}
+
+.chart-header {
+	padding: 16px 22px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface2);
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.chart-body {
+	padding: 24px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+canvas {
+	max-height: 280px;
+}
+</style>
+</head>
+<body>
+	<nav class="navbar">
+		<div class="nav-brand">
+			<span style="font-size: 22px;">📚</span>
+			<h1>
+				Libra<span>Vault</span>
+			</h1>
+		</div>
+		<div class="nav-right">
+			<a th:href="@{/}" class="nav-link">← Catalogue</a> <a
+				th:href="@{/admin/issues}" class="nav-link">📤 Issues</a> <a
+				th:href="@{/admin/users}" class="nav-link">👥 Users</a> <a
+				th:href="@{/admin/auditLogs}" class="nav-link">🔍 Audit</a>
+			<form th:action="@{/logout}" method="post" style="margin: 0;">
+				<button type="submit" class="btn-logout">Sign Out</button>
+			</form>
+		</div>
+	</nav>
+	<div class="main">
+		<div class="page-header">
+			<h2>Reports & Analytics</h2>
+			<p>Library usage statistics and insights</p>
+		</div>
+
+		<!-- Stats -->
+		<div class="stats-grid">
+			<div class="stat-card blue">
+				<div class="stat-label">Total Books</div>
+				<div class="stat-value blue" th:text="${totalBooks}">0</div>
+			</div>
+			<div class="stat-card green">
+				<div class="stat-label">Available Books</div>
+				<div class="stat-value green" th:text="${availableBooks}">0</div>
+			</div>
+			<div class="stat-card red">
+				<div class="stat-label">Overdue Issues</div>
+				<div class="stat-value red" th:text="${overdueCount}">0</div>
+			</div>
+			<div class="stat-card gold">
+				<div class="stat-label">Total Users</div>
+				<div class="stat-value gold" th:text="${totalUsers}">0</div>
+			</div>
+			<div class="stat-card blue">
+				<div class="stat-label">Total Issues</div>
+				<div class="stat-value blue" th:text="${totalIssues}">0</div>
+			</div>
+			<div class="stat-card green">
+				<div class="stat-label">Books Returned</div>
+				<div class="stat-value green" th:text="${returnedCount}">0</div>
+			</div>
+			<div class="stat-card gold">
+				<div class="stat-label">Active Issues</div>
+				<div class="stat-value gold" th:text="${activeIssues}">0</div>
+			</div>
+			<div class="stat-card blue">
+				<div class="stat-label">Pending Reservations</div>
+				<div class="stat-value blue" th:text="${pendingReservations}">0</div>
+			</div>
+		</div>
+
+		<!-- Charts -->
+		<div class="charts-grid">
+			<div class="chart-card">
+				<div class="chart-header">📊 Genre Distribution</div>
+				<div class="chart-body">
+					<canvas id="genreChart"></canvas>
+				</div>
+			</div>
+			<div class="chart-card">
+				<div class="chart-header">📈 Book Availability</div>
+				<div class="chart-body">
+					<canvas id="availChart"></canvas>
+				</div>
+			</div>
+			<div class="chart-card full">
+				<div class="chart-header">📅 Issues Per Month (Last 6 Months)</div>
+				<div class="chart-body">
+					<canvas id="issuesChart" style="max-height: 220px; width: 100%;"></canvas>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+const chartDefaults = {
+    color: '#9aa3b5',
+    borderColor: 'rgba(255,255,255,0.06)'
+};
+Chart.defaults.color = chartDefaults.color;
+
+async function loadCharts() {
+    try {
+    const gRes  = await fetch('/api/charts/genreDistribution');
+    if (!gRes.ok) throw new Error('Genre API returned ' + gRes.status);
+    const gData = await gRes.json();
+    new Chart(document.getElementById('genreChart'), {
+        type: 'doughnut',
+        data: {
+            labels: gData.labels,
+            datasets: [{
+                data: gData.data,
+                backgroundColor: ['#c9a84c','#5b8de8','#4caf7a','#e05c5c','#9b59b6','#e67e22','#1abc9c'],
+                borderWidth: 2,
+                borderColor: '#0f1623'
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color:'#9aa3b5', padding:16 } } },
+            cutout: '65%'
+        }
+    });
+
+    // Availability pie
+    const aRes  = await fetch('/api/charts/bookAvailability');
+    const aData = await aRes.json();
+    new Chart(document.getElementById('availChart'), {
+        type: 'pie',
+        data: {
+            labels: aData.labels,
+            datasets: [{
+                data: aData.data,
+                backgroundColor: ['#4caf7a','#e05c5c'],
+                borderWidth: 2,
+                borderColor: '#0f1623'
+            }]
+        },
+        options: {
+            plugins: { legend: { labels: { color:'#9aa3b5', padding:16 } } }
+        }
+    });
+
+    // Issues per month bar
+    const iRes  = await fetch('/api/charts/issuesPerMonth');
+    const iData = await iRes.json();
+    new Chart(document.getElementById('issuesChart'), {
+        type: 'bar',
+        data: {
+            labels: iData.labels,
+            datasets: [{
+                label: 'Books Issued',
+                data: iData.data,
+                backgroundColor: 'rgba(201,168,76,0.4)',
+                borderColor: '#c9a84c',
+                borderWidth: 1,
+                borderRadius: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                x: { ticks:{ color:'#9aa3b5' }, grid:{ color:'rgba(255,255,255,0.04)' } },
+                y: { ticks:{ color:'#9aa3b5' }, grid:{ color:'rgba(255,255,255,0.04)' }, beginAtZero:true }
+            },
+            plugins: { legend:{ labels:{ color:'#9aa3b5' } } }
+        }
+    });
+    } catch (err) {
+        console.error('Chart load failed:', err);
+        document.querySelectorAll('.chart-body').forEach(el => {
+            el.innerHTML = '<p style="color:var(--text-dim);font-size:12px;text-align:center;padding:24px;">Chart unavailable</p>';
+        });
+    }
+}
+loadCharts();
+</script>
+</body>
+</html>
