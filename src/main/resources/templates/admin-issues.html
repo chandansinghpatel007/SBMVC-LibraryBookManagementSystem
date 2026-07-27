@@ -191,6 +191,7 @@ body {
 }
 
 .issue-form-body {
+	/* form IS this element now */
 	padding: 18px 22px;
 	display: flex;
 	gap: 12px;
@@ -497,7 +498,7 @@ td {
 						</span></td>
 						<td class="td-fine"
 							th:text="${fineMap != null and fineMap[issue.id] != null
-                                   and fineMap[issue.id].compareTo(T(java.math.BigDecimal).ZERO) > 0
+                                   and fineMap[issue.id].signum() > 0
                                    ? '₹' + fineMap[issue.id].toPlainString() : '—'}">
 						</td>
 						<td>
